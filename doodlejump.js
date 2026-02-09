@@ -1,58 +1,74 @@
-//board
+// Board dimensions
 let board;
-let boardWidth = 360;
-let boardHeight = 576;
+let boardWidth = 360; // Default
+let boardHeight = 576; // Default
 let context;
 
-//doodler
+// Doodler
 let doodlerWidth = 46;
 let doodlerHeight = 46;
-let doodlerX = boardWidth/2 - doodlerWidth/2;
-let doodlerY = boardHeight*7/8 - doodlerHeight;
+let doodlerX;
+let doodlerY;
 let doodlerRightImg;
 let doodlerLeftImg;
 
 let doodler = {
-    img : null,
-    x : doodlerX,
-    y : doodlerY,
-    width : doodlerWidth,
-    height : doodlerHeight
-}
+    img: null,
+    x: 0,
+    y: 0,
+    width: doodlerWidth,
+    height: doodlerHeight,
+    direction: "right"
+};
 
-//physics
-let velocityX = 0; 
-let velocityY = 0; //doodler jump speed
-let initialVelocityY = -8; //starting velocity Y
-let gravity = 0.4;
+// Physics
+let velocityX = 0;
+let velocityY = 0;
+let initialVelocityY = -10; // Jump strength (adjusted for mobile)
+let gravity = 0.45;
 
-//platforms
+// Platforms
 let platformArray = [];
 let platformWidth = 60;
 let platformHeight = 18;
 let platformImg;
+let brokenPlatformImg;
 
+// Game State
 let score = 0;
-let maxScore = 0;
 let gameOver = false;
+let gameStarted = false;
 
-window.onload = function() {
+// UI Elements
+let gameOverScreen;
+let scoreValSpan;
+let restartBtn;
+let liveScore;
+
+window.onload = function () {
     board = document.getElementById("board");
-    board.height = boardHeight;
+
+    // 2. Sinkronisasi Ukuran Canvas (Mobile Resolution)
+    boardWidth = Math.min(window.innerWidth, 360);
+    boardHeight = window.innerHeight;
+
     board.width = boardWidth;
-    context = board.getContext("2d"); //used for drawing on the board
+    board.height = boardHeight;
+    context = board.getContext("2d");
 
-    //draw doodler
-    // context.fillStyle = "green";
-    // context.fillRect(doodler.x, doodler.y, doodler.width, doodler.height);
+    // Initialize Doodler position based on new board size
+    doodler.x = boardWidth / 2 - doodlerWidth / 2;
+    doodler.y = boardHeight * 7 / 8 - doodlerHeight;
 
-    //load images
+    gameOverScreen = document.getElementById("game-over-screen");
+    scoreValSpan = document.getElementById("score-val");
+    restartBtn = document.getElementById("restart-btn");
+    liveScore = document.getElementById("live-score");
+
+    // Load Images
     doodlerRightImg = new Image();
     doodlerRightImg.src = "./doodler-right.png";
     doodler.img = doodlerRightImg;
-    doodlerRightImg.onload = function() {
-        context.drawImage(doodler.img, doodler.x, doodler.y, doodler.width, doodler.height);
-    }
 
     doodlerLeftImg = new Image();
     doodlerLeftImg.src = "./doodler-left.png";
@@ -60,158 +76,273 @@ window.onload = function() {
     platformImg = new Image();
     platformImg.src = "./platform.png";
 
-    velocityY = initialVelocityY;
-    placePlatforms();
+    brokenPlatformImg = new Image();
+    brokenPlatformImg.src = "./platform-broken.png";
+
+    // Controls
+    document.addEventListener("keydown", handleKeydown);
+    document.addEventListener("keyup", handleKeyup);
+
+    // 4. Start Game Trigger
+    window.addEventListener("touchstart", startGame, { passive: false });
+    window.addEventListener("mousedown", startGame);
+
+    // Mobile Touch Zones
+    const touchLeft = document.getElementById("touch-left");
+    const touchRight = document.getElementById("touch-right");
+
+    touchLeft.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        velocityX = -5;
+        doodler.direction = "left";
+    });
+    touchLeft.addEventListener("touchend", (e) => {
+        e.preventDefault();
+        if (velocityX < 0) velocityX = 0;
+    });
+
+    touchRight.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        velocityX = 5;
+        doodler.direction = "right";
+    });
+    touchRight.addEventListener("touchend", (e) => {
+        e.preventDefault();
+        if (velocityX > 0) velocityX = 0;
+    });
+
+    restartBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        resetGame();
+    });
+
+    resetGame();
     requestAnimationFrame(update);
-    document.addEventListener("keydown", moveDoodler);
+};
+
+function startGame() {
+    if (!gameStarted && !gameOver) {
+        gameStarted = true;
+        // Optional: Remove start hint if you add one
+    }
 }
 
 function update() {
     requestAnimationFrame(update);
-    if (gameOver) {
+    if (gameOver) return;
+    if (!gameStarted) {
+        // Just draw initial state
+        drawAll();
         return;
     }
+
     context.clearRect(0, 0, board.width, board.height);
 
-    //doodler
+    // Update Doodler Physics
+    velocityY += gravity;
+    doodler.y += velocityY;
     doodler.x += velocityX;
+
+    // Screen Wrap
     if (doodler.x > boardWidth) {
-        doodler.x = 0;
-    }
-    else if (doodler.x + doodler.width < 0) {
+        doodler.x = -doodler.width;
+    } else if (doodler.x + doodler.width < 0) {
         doodler.x = boardWidth;
     }
 
-    velocityY += gravity;
-    doodler.y += velocityY;
+    // Directional Flip
+    doodler.img = (doodler.direction === "right") ? doodlerRightImg : doodlerLeftImg;
+
+    // Game Over Condition
     if (doodler.y > board.height) {
-        gameOver = true;
+        endGame();
+        return;
     }
-    context.drawImage(doodler.img, doodler.x, doodler.y, doodler.width, doodler.height);
 
-    //platforms
+    // Camera move & Scoring
+    if (velocityY < 0 && doodler.y < boardHeight / 2) {
+        let distance = -velocityY;
+        doodler.y += distance;
+        score += Math.floor(distance / 10);
+
+        if (liveScore) liveScore.innerText = "Score: " + score;
+
+        platformArray.forEach(p => {
+            p.y += distance;
+        });
+    }
+
+    // Platforms Logic
     for (let i = 0; i < platformArray.length; i++) {
-        let platform = platformArray[i];
-        if (velocityY < 0 && doodler.y < boardHeight*3/4) {
-            platform.y -= initialVelocityY; //slide platform down
+        let p = platformArray[i];
+
+        // Moving platforms
+        if (p.type === "moving") {
+            p.x += p.speed * p.dir;
+            if (p.x + p.width > boardWidth || p.x < 0) {
+                p.dir *= -1;
+            }
         }
-        if (detectCollision(doodler, platform) && velocityY >= 0) {
-            velocityY = initialVelocityY; //jump
+
+        // 1. Perbaiki Logika Auto-Jump (Bounce Logic)
+        if (velocityY > 0 && detectCollision(doodler, p)) {
+            if (p.type === "broken") {
+                p.broken = true;
+            } else {
+                velocityY = initialVelocityY; // Auto loop
+            }
         }
-        context.drawImage(platform.img, platform.x, platform.y, platform.width, platform.height);
     }
 
-    // clear platforms and add new platform
-    while (platformArray.length > 0 && platformArray[0].y >= boardHeight) {
-        platformArray.shift(); //removes first element from the array
-        newPlatform(); //replace with new platform on top
+    // Clear old platforms and spawn new ones
+    while (platformArray.length > 0 && platformArray[0].y > boardHeight) {
+        platformArray.shift();
+        spawnNewPlatform();
     }
 
-    //score
-    updateScore();
-    context.fillStyle = "black";
-    context.font = "16px sans-serif";
-    context.fillText(score, 5, 20);
+    drawAll();
+}
 
-    if (gameOver) {
-        context.fillText("Game Over: Press 'Space' to Restart", boardWidth/7, boardHeight*7/8);
+function drawAll() {
+    context.clearRect(0, 0, boardWidth, boardHeight);
+
+    // Draw Platforms
+    platformArray.forEach(p => drawPlatform(p));
+
+    // Draw Doodler
+    context.drawImage(doodler.img, doodler.x, doodler.y, doodler.width, doodler.height);
+}
+
+function drawPlatform(p) {
+    if (p.type === "broken" && p.broken) {
+        context.globalAlpha = 0.5;
+        context.drawImage(brokenPlatformImg, p.x, p.y, p.width, p.height);
+        context.globalAlpha = 1.0;
+        return;
+    }
+
+    if (p.type === "moving") {
+        context.fillStyle = "#5d97f2"; // Blue color for moving platforms
+        context.fillRect(p.x, p.y, p.width, p.height);
+    } else {
+        context.drawImage(platformImg, p.x, p.y, p.width, p.height);
+    }
+
+    if (p.type === "broken") {
+        context.fillStyle = "rgba(139, 69, 19, 0.4)";
+        context.fillRect(p.x, p.y, p.width, p.height);
     }
 }
 
-function moveDoodler(e) {
-    if (e.code == "ArrowRight" || e.code == "KeyD") { //move right
-        velocityX = 4;
-        doodler.img = doodlerRightImg;
-    }
-    else if (e.code == "ArrowLeft" || e.code == "KeyA") { //move left
-        velocityX = -4;
-        doodler.img = doodlerLeftImg;
-    }
-    else if (e.code == "Space" && gameOver) {
-        //reset
-        doodler = {
-            img : doodlerRightImg,
-            x : doodlerX,
-            y : doodlerY,
-            width : doodlerWidth,
-            height : doodlerHeight
-        }
+function handleKeydown(e) {
+    if (!gameStarted) gameStarted = true;
 
-        velocityX = 0;
-        velocityY = initialVelocityY;
-        score = 0;
-        maxScore = 0;
-        gameOver = false;
-        placePlatforms();
+    if (e.code === "ArrowLeft" || e.code === "KeyA") {
+        velocityX = -5;
+        doodler.direction = "left";
+    } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+        velocityX = 5;
+        doodler.direction = "right";
     }
 }
 
-function placePlatforms() {
+function handleKeyup(e) {
+    if ((e.code === "ArrowLeft" || e.code === "KeyA") && velocityX < 0) velocityX = 0;
+    if ((e.code === "ArrowRight" || e.code === "KeyD") && velocityX > 0) velocityX = 0;
+}
+
+// 1. Perbaiki fungsi checkCollision() dengan toleransi
+function detectCollision(a, b) {
+    // a = doodler, b = platform
+    let doodlerBottom = a.y + a.height;
+    let platformTop = b.y;
+
+    // Toleransi 5px: Cek apakah kaki doodler berada di area atas platform
+    // Dan pastikan doodler secara horizontal berada di atas platform
+    return a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        doodlerBottom >= platformTop &&
+        doodlerBottom <= platformTop + 15; // 15px window for collision
+}
+
+function resetGame() {
+    doodler.x = boardWidth / 2 - doodlerWidth / 2;
+    doodler.y = boardHeight * 7 / 8 - doodlerHeight;
+    doodler.direction = "right";
+    velocityX = 0;
+    velocityY = initialVelocityY;
+    score = 0;
+    gameOver = false;
+    gameStarted = false;
     platformArray = [];
 
-    //starting platforms
-    let platform = {
-        img : platformImg,
-        x : boardWidth/2,
-        y : boardHeight - 50,
-        width : platformWidth,
-        height : platformHeight
+    // UI Reset
+    if (liveScore) {
+        liveScore.innerText = "Score: 0";
+        liveScore.classList.remove("hidden");
     }
+    gameOverScreen.classList.add("hidden");
 
-    platformArray.push(platform);
-
-    // platform = {
-    //     img : platformImg,
-    //     x : boardWidth/2,
-    //     y : boardHeight - 150,
-    //     width : platformWidth,
-    //     height : platformHeight
-    // }
-    // platformArray.push(platform);
+    // Initial platforms
+    let startPlatform = {
+        x: boardWidth / 2 - platformWidth / 2,
+        y: boardHeight - 80,
+        width: platformWidth,
+        height: platformHeight,
+        type: "normal"
+    };
+    platformArray.push(startPlatform);
 
     for (let i = 0; i < 6; i++) {
-        let randomX = Math.floor(Math.random() * boardWidth*3/4); //(0-1) * boardWidth*3/4
-        let platform = {
-            img : platformImg,
-            x : randomX,
-            y : boardHeight - 75*i - 150,
-            width : platformWidth,
-            height : platformHeight
-        }
-    
-        platformArray.push(platform);
+        spawnInitialPlatforms(i);
     }
 }
 
-function newPlatform() {
-    let randomX = Math.floor(Math.random() * boardWidth*3/4); //(0-1) * boardWidth*3/4
+function spawnInitialPlatforms(i) {
+    let randomX = Math.random() * (boardWidth - platformWidth);
     let platform = {
-        img : platformImg,
-        x : randomX,
-        y : -platformHeight,
-        width : platformWidth,
-        height : platformHeight
-    }
-
+        x: randomX,
+        y: boardHeight - 100 * i - 180,
+        width: platformWidth,
+        height: platformHeight,
+        type: "normal"
+    };
     platformArray.push(platform);
 }
 
-function detectCollision(a, b) {
-    return a.x < b.x + b.width &&   //a's top left corner doesn't reach b's top right corner
-           a.x + a.width > b.x &&   //a's top right corner passes b's top left corner
-           a.y < b.y + b.height &&  //a's top left corner doesn't reach b's bottom left corner
-           a.y + a.height > b.y;    //a's bottom left corner passes b's top left corner
+function spawnNewPlatform() {
+    let randomX = Math.random() * (boardWidth - platformWidth);
+
+    let type = "normal";
+    let rand = Math.random();
+
+    let movingChance = Math.min(0.4, score / 10000);
+    let brokenChance = Math.min(0.2, score / 15000);
+
+    if (rand < movingChance) {
+        type = "moving";
+    } else if (rand < movingChance + brokenChance) {
+        type = "broken";
+    }
+
+    let platform = {
+        x: randomX,
+        y: -platformHeight,
+        width: platformWidth,
+        height: platformHeight,
+        type: type,
+        speed: 2 + Math.random() * 2,
+        dir: 1,
+        broken: false
+    };
+    platformArray.push(platform);
 }
 
-function updateScore() {
-    let points = Math.floor(50*Math.random()); //(0-1) *50 --> (0-50)
-    if (velocityY < 0) { //negative going up
-        maxScore += points;
-        if (score < maxScore) {
-            score = maxScore;
-        }
-    }
-    else if (velocityY >= 0) {
-        maxScore -= points;
-    }
+function endGame() {
+    gameOver = true;
+    scoreValSpan.innerText = score;
+    context.clearRect(0, 0, boardWidth, boardHeight);
+
+    if (liveScore) liveScore.classList.add("hidden");
+    gameOverScreen.classList.remove("hidden");
 }

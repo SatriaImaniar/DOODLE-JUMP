@@ -1,8 +1,136 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap');
+
+:root {
+    --primary-color: #5d97f2;
+    --accent-color: #ff4d4d;
+    --text-color: #333;
+    --glass-bg: rgba(255, 255, 255, 0.2);
+    --glass-border: rgba(255, 255, 255, 0.3);
+}
+
 body {
-    text-align: center;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #f0f2f5;
+    font-family: 'Outfit', sans-serif;
+    user-select: none;
+    touch-action: none;
+    /* Disable default gestures for better game control */
+    overflow: hidden;
+    /* Prevent scrolling on mobile */
+}
+
+#game-container {
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    line-height: 0;
+    width: 100%;
+    max-width: 360px;
 }
 
 #board {
-    /* background-color: green; */
     background-image: url("./doodlejumpbg.png");
+    background-size: cover;
+    display: block;
+}
+
+#live-score {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-color);
+    z-index: 10;
+    pointer-events: none;
+}
+
+/* Touch Controls */
+.touch-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    z-index: 5;
+}
+
+#touch-left {
+    left: 0;
+}
+
+#touch-right {
+    right: 0;
+}
+
+/* Overlay UI */
+#game-over-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    z-index: 10;
+    transition: opacity 0.3s ease;
+}
+
+.hidden {
+    display: none !important;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.overlay-content {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(15px);
+    border: 1px solid var(--glass-border);
+    padding: 2rem;
+    border-radius: 20px;
+    text-align: center;
+    color: white;
+    width: 70%;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.overlay-content h1 {
+    font-size: 2.5rem;
+    margin: 0 1rem;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.final-score {
+    font-size: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+#restart-btn {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+    font-family: inherit;
+}
+
+#restart-btn:hover {
+    background: #4a82e0;
+    transform: scale(1.05);
+}
+
+#restart-btn:active {
+    transform: scale(0.95);
 }

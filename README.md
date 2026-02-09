@@ -1,10 +1,34 @@
-# [Doodle Jump](https://youtu.be/pHFtOYU-a20)
-- Coding Tutorial: https://youtu.be/pHFtOYU-a20
-- Demo: https://imkennyyip.github.io/doodle-jump/
+🎮 Doodle Jump (Web Version)
 
-In this tutorial, you will learn to create the doodle jump game with html, css, and javascript. Specifically, you will learn how to code the game using html5 canvas. 
+Doodle Jump adalah game platformer klasik di mana pemain mengendalikan karakter untuk melompat dari satu platform ke platform lainnya dan mencapai skor setinggi mungkin. Project ini merupakan versi web sederhana dari game Doodle Jump yang dikembangkan sebagai latihan logika pemrograman dan game development.
 
-Throughout the tutorial, you will learn how to create the game loop, add images onto the canvas, add click handlers to move the doodler jump and move left and right, apply game physics, randomly generate platforms and move them down the screen, detect collisions between the doodler and each platform, add a running score, and reset the game.
+✨ Fitur Utama
+🕹️ Kontrol karakter menggunakan keyboard
+🧱 Platform yang di-generate secara dinamis
+📈 Sistem skor berdasarkan ketinggian
+🔄 Gameplay loop sederhana
+🎨 Tampilan UI minimalis dan ringan
 
-![doodle-jump-ss](https://github.com/user-attachments/assets/bf18b10c-75c4-4ad4-9d70-0662d906effe)
+🛠️ Teknologi yang Digunakan
+HTML5 — Struktur game
+CSS3 — Styling & layout
+JavaScript — Game logic 
+
+🎯 Tujuan Project
+Project ini dibuat untuk:
+Melatih logika game loop
+Memahami collision detection
+Meningkatkan skill JavaScript dasar
+Menjadi bagian dari portofolio game developer
+
+## Credits
+Project ini terinspirasi dari tutorial dan konten pembelajaran yang dibagikan oleh channel YouTube **Kenny Yip Coding**.  
+Project ini dikembangkan ulang secara mandiri sebagai latihan dan pengembangan kemampuan pribadi.
+
+## 🙌 Acknowledgement
+Inspired by the amazing tutorials from **Kenny Yip Coding** on YouTube.
+
+
+📌 Catatan
+Project ini bersifat educational dan tidak untuk tujuan komersial.
 

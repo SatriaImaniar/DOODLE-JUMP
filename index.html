@@ -1,13 +1,32 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport", content="width=device-width, initial-scale=1.0">
-        <title>Doodle Jump</title>
-        <link rel="stylesheet" href="doodlejump.css">
-        <script src="doodlejump.js"></script>
-    </head>
-    <body>
-        <canvas id="board"></canvas>
-    </body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" , content="width=device-width, initial-scale=1.0" />
+    <title>Doodle Jump</title>
+    <link rel="icon" type="image/png" href="doodler-left.png" />
+    <link rel="stylesheet" href="doodlejump.css" />
+    <script src="doodlejump.js"></script>
+  </head>
+  <body>
+    <div id="game-container">
+      <!-- Live Score -->
+      <div id="live-score">Score: 0</div>
+
+      <canvas id="board"></canvas>
+
+      <!-- Mobile Controls -->
+      <div id="touch-left" class="touch-zone"></div>
+      <div id="touch-right" class="touch-zone"></div>
+
+      <!-- Game Over Overlay -->
+      <div id="game-over-screen" class="hidden">
+        <div class="overlay-content">
+          <h1>GAME OVER</h1>
+          <p class="final-score">Score: <span id="score-val">0</span></p>
+          <button id="restart-btn">Try Again</button>
+        </div>
+      </div>
+    </div>
+  </body>
 </html>
